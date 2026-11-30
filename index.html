@@ -501,25 +501,26 @@ const MENU = [
 ];
 
 
-/* Photo for each menu item: direct paths into the images/ folder.
-   If the first path 404s, the next one is tried (covers .jpg/.JPG and the original file names).
-   If none load, the icon tile is shown instead, so a card never looks broken. */
+/* =========================================================
+   PHOTOS: file names inside the images/ folder (case-sensitive)
+   Menu item id -> photo file. Items not listed show the icon tile.
+   ========================================================= */
 const IMG = {
-  r1:['images/jollof-chicken.jpg','images/jollof-rice-chicken.JPG','images/jollof-rice-chicken.jpg'],
-  r2:['images/jollof-turkey.jpg','images/jollof-rice-turkey.JPG','images/jollof-rice-turkey.jpg'],
-  r3:['images/fried-rice-chicken.jpg','images/fried-rice-chicken.JPG'],
-  r4:['images/spaghetti-turkey.jpg'],
-  r5:['images/porridge-turkey.jpg'],
-  b1:['images/fried-plantain.jpg'],
-  b2:['images/coleslaw.jpg'],
-  b5:['images/meat-pie.jpg'],
-  b6:['images/small-chops.jpg','images/small-chops.JPG'],
-  d3:['images/chocolate-donuts.jpg'],
-  k1:['images/coke.jpg'],
-  k2:['images/sprite.jpg'],
-  k3:['images/malt.jpg'],
-  k4:['images/zobo.jpg'],
-  k5:['images/pineapple-juice.jpg']
+  r1: 'images/jollof-chicken.jpg',
+  r2: 'images/jollof-turkey.jpg',
+  r3: 'images/fried-rice-chicken.jpg',
+  r4: 'images/spaghetti-turkey.jpg',
+  r5: 'images/porridge-turkey.jpg',
+  b1: 'images/fried-plantain.jpg',
+  b2: 'images/coleslaw.jpg',
+  b5: 'images/meat-pie.jpg',
+  b6: 'images/small-chops.jpg',
+  d3: 'images/chocolate-donuts.jpg',
+  k1: 'images/coke.jpg',
+  k2: 'images/sprite.jpg',
+  k3: 'images/malt.jpg',
+  k4: 'images/zobo.jpg',
+  k5: 'images/pineapple-juice.jpg'
 };
 
 function tileHTML(m){
@@ -527,16 +528,11 @@ function tileHTML(m){
   return `<div class="tile" style="--t1:${t1};--t2:${t2}"><i class="fa-solid ${m.icon}"></i></div>`;
 }
 function visual(m){
-  const list = IMG[m.id];
-  if (!list || !list.length) return tileHTML(m);
-  return `<div class="thumb"><img src="${list[0]}" data-alt="${list.slice(1).join('|')}" data-id="${m.id}" alt="${esc(m.name)}" loading="lazy" decoding="async" width="92" height="92" onerror="imgFail(this)"></div>`;
+  const src = IMG[m.id];
+  if (!src) return tileHTML(m);
+  return `<div class="thumb"><img src="${src}" alt="${esc(m.name)}" loading="lazy" decoding="async" width="92" height="92" onerror="this.parentNode.outerHTML=window.__tile('${m.id}')"></div>`;
 }
-function imgFail(el){
-  const rest = (el.dataset.alt || '').split('|').filter(Boolean);
-  if (rest.length){ el.dataset.alt = rest.slice(1).join('|'); el.src = rest[0]; return; }
-  const m = MENU.find(x => x.id === el.dataset.id);
-  if (m && el.parentNode) el.parentNode.outerHTML = tileHTML(m);
-}
+window.__tile = id => tileHTML(MENU.find(x => x.id === id));
 
 /* =========================================================
    STATE + HELPERS
